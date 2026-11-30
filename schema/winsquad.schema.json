@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/vladtarrow/winsquad/main/schema/winsquad.schema.json",
+  "title": "winsquad.json",
+  "description": "A squad of coding agents: one task per agent, each in its own git worktree and Windows Terminal pane.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tasks"],
+  "definitions": {
+    "stringOrList": {
+      "anyOf": [
+        { "type": "string" },
+        { "type": "array", "items": { "type": "string" } }
+      ]
+    },
+    "hooks": {
+      "type": "string",
+      "enum": ["claude", "codex", "gemini", "copilot", "aider", "none"],
+      "description": "How winsquad wires the agent's notifications."
+    },
+    "env": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "type": "string", "description": "Squad name. Default: the repository folder name." },
+    "base": { "type": "string", "description": "Branch or commit the task branches start from. Default: the branch checked out in the main worktree." },
+    "branchPrefix": { "type": "string", "default": "squad/", "description": "Prefix for default task branch names." },
+    "worktreeRoot": { "type": "string", "description": "Folder for the task worktrees, relative to the repository. Default: a sibling folder <repo>.winsquad." },
+    "layout": { "type": "string", "enum": ["grid", "tabs"], "default": "grid" },
+    "panesPerTab": { "type": "integer", "minimum": 1, "maximum": 9, "default": 4 },
+    "terminal": { "type": "string", "enum": ["auto", "wt", "windows", "tmux"], "default": "auto" },
+    "window": { "type": "string", "description": "Windows Terminal window name. Default: winsquad-<name>." },
+    "profile": { "type": "string", "description": "Windows Terminal profile for every pane." },
+    "shell": { "type": "string", "enum": ["powershell", "pwsh"], "description": "Shell that runs in each pane. Default: powershell (Windows PowerShell 5.1) on Windows, pwsh elsewhere." },
+    "noProfile": { "type": "boolean", "default": false, "description": "Start pane shells with -NoProfile." },
+    "copy": { "$ref": "#/definitions/stringOrList", "description": "Untracked files copied from the main worktree into every task worktree (for example .env). winsquad also git-excludes them in the worktrees." },
+    "agent": { "type": "string", "description": "Default agent for tasks that do not set one." },
+    "env": { "$ref": "#/definitions/env", "description": "Environment variables for every pane." },
+    "notify": {
+      "anyOf": [
+        { "type": "boolean" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "toast": { "type": "boolean", "default": true },
+            "events": { "type": "array", "items": { "type": "string", "enum": ["waiting", "done", "exit"] } }
+          }
+        }
+      ]
+    },
+    "agents": {
+      "type": "object",
+      "description": "Your own agent definitions, or changes to the built-in ones.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "extends": { "type": "string", "enum": ["claude", "codex", "gemini", "copilot", "cursor", "aider", "opencode", "shell", "demo"] },
+          "command": { "$ref": "#/definitions/stringOrList" },
+          "args": { "$ref": "#/definitions/stringOrList" },
+          "promptArgs": { "$ref": "#/definitions/stringOrList", "description": "Arguments that pass the starting prompt: {prompt} is the text, {promptFile} the prompt file path." },
+          "hooks": { "$ref": "#/definitions/hooks" }
+        }
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$" },
+          "agent": { "type": "string", "description": "claude, codex, gemini, copilot, cursor, aider, opencode, shell, demo, a name from agents, or a command line." },
+          "command": { "$ref": "#/definitions/stringOrList", "description": "Command to run instead of the agent's default command." },
+          "args": { "$ref": "#/definitions/stringOrList" },
+          "prompt": { "type": "string", "description": "Starting prompt text." },
+          "promptFile": { "type": "string", "description": "File with the starting prompt, relative to this config file." },
+          "branch": { "type": "string", "description": "Default: <branchPrefix><name>." },
+          "env": { "$ref": "#/definitions/env" },
+          "color": { "type": "string", "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$" },
+          "copy": { "$ref": "#/definitions/stringOrList" },
+          "profile": { "type": "string" },
+          "hooks": { "$ref": "#/definitions/hooks" }
+        }
+      }
+    }
+  }
+}

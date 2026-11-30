@@ -1,0 +1,3 @@
+# local demo repositories (see CONTRIBUTING.md)
+/.demo/
+*.tmp*

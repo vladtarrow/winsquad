@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="497" viewBox="0 0 900 497" role="img" aria-label="winsquad up and winsquad status output from a real run, and the toast Windows showed">
+<title>winsquad: real output from a demo run on Windows 10</title>
+<style>.t{font-family:"Cascadia Mono",Consolas,"DejaVu Sans Mono",Menlo,monospace;font-size:13px;white-space:pre}.u{font-family:"Segoe UI",system-ui,sans-serif}</style>
+<rect x="0.5" y="0.5" width="899" height="354" rx="10" fill="#1e1f26" stroke="#3a3d4a"/>
+<rect x="0.5" y="0.5" width="899" height="30" rx="10" fill="#2b2d38"/>
+<rect x="0.5" y="20" width="899" height="11" fill="#2b2d38"/>
+<text class="u" x="22" y="20" font-size="12.5" fill="#c8cbd4">Windows PowerShell 5.1 - real output, demo agents (examples/demo-agent.ps1)</text>
+<text class="u" x="878" y="20" font-size="14" fill="#8a8f98" text-anchor="end">&#8211;  &#9633;  &#215;</text>
+<text class="t" x="22" y="56" fill="#9cdcfe" xml:space="preserve">&gt; winsquad up</text>
+<text class="t" x="22" y="75" fill="#3ec7e6" xml:space="preserve">winsquad: squad 'shop', 3 task(s), base main (5feeafd)</text>
+<text class="t" x="22" y="94" fill="#d4d4d4" xml:space="preserve">  TASK  AGENT  BRANCH      WORKTREE               ACTION</text>
+<text class="t" x="22" y="113" fill="#d4d4d4" xml:space="preserve">  api   demo   squad/api   ..\shop.winsquad\api   new branch + worktree</text>
+<text class="t" x="22" y="132" fill="#d4d4d4" xml:space="preserve">  ui    demo   squad/ui    ..\shop.winsquad\ui    new branch + worktree</text>
+<text class="t" x="22" y="151" fill="#d4d4d4" xml:space="preserve">  docs  demo   squad/docs  ..\shop.winsquad\docs  new branch + worktree</text>
+<text class="t" x="22" y="170" fill="#23d18b" xml:space="preserve">opened 3 PowerShell window(s) (Windows Terminal not found)</text>
+<text class="t" x="22" y="189" fill="#d4d4d4" xml:space="preserve">next: winsquad status   winsquad diff &lt;task&gt;   winsquad merge &lt;task&gt;   winsquad down</text>
+<text class="t" x="22" y="227" fill="#9cdcfe" xml:space="preserve">&gt; winsquad status</text>
+<text class="t" x="22" y="246" fill="#3ec7e6" xml:space="preserve">squad 'shop'  base main  terminal windows</text>
+<text class="t" x="22" y="265" fill="#d4d4d4" xml:space="preserve">TASK  AGENT  STATE      BRANCH      CHANGES         LAST ACTIVITY</text>
+<text class="t" x="22" y="284" fill="#f5d547" xml:space="preserve">api   demo   needs you  squad/api   1 file changed  8s ago: demo agent asks: may I run the tests?</text>
+<text class="t" x="22" y="303" fill="#f5d547" xml:space="preserve">ui    demo   your turn  squad/ui    1 new           6s ago: finished; wrote DEMO-ui.md</text>
+<text class="t" x="22" y="322" fill="#23d18b" xml:space="preserve">docs  demo   working    squad/docs  1 new           0s ago: edited files</text>
+<rect x="512" y="377" width="384" height="112" fill="#1f1f1f" stroke="#454545"/>
+<rect x="528" y="393" width="16" height="16" rx="3" fill="#181a25"/>
+<rect x="530" y="395" width="5" height="5" rx="1" fill="#0078d4"/>
+<rect x="537" y="395" width="5" height="5" rx="1" fill="#e3008c"/>
+<rect x="530" y="402" width="5" height="5" rx="1" fill="#107c10"/>
+<rect x="537" y="402" width="5" height="5" rx="1" fill="#ffb900"/>
+<text class="u" x="552" y="405" font-size="12" fill="#c8c8c8">winsquad</text>
+<text class="u" x="528" y="435" font-size="15" font-weight="600" fill="#ffffff">api - demo is waiting for you</text>
+<text class="u" x="528" y="457" font-size="13.5" fill="#d0d0d0">demo agent asks: may I run the tests?</text>
+<text class="u" x="528" y="477" font-size="12" fill="#9a9a9a">winsquad: shop</text>
+<text class="u" x="498" y="437.0" font-size="12" fill="#8a8f98" text-anchor="end">toast text as Windows recorded it in its notification history</text>
+</svg>

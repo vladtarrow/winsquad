@@ -1,0 +1,13 @@
+#!/bin/sh
+# winsquad launcher for Linux, macOS (needs pwsh 7 and tmux) and Git Bash on Windows.
+dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+script="$dir/../src/winsquad.ps1"
+case "$(uname -s 2>/dev/null)" in
+  MINGW*|MSYS*|CYGWIN*)
+    if command -v cygpath >/dev/null 2>&1; then script=$(cygpath -w "$script"); fi
+    exec powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "$script" "$@"
+    ;;
+  *)
+    exec pwsh -NoLogo -NoProfile -File "$script" "$@"
+    ;;
+esac
