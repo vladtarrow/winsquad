@@ -1,0 +1,86 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (Windows PowerShell 5.1)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests/run.ps1
+
+  release:
+    name: GitHub Release
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches the module version
+        id: version
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          manifest=$(sed -n "s/^ *ModuleVersion *= *'\(.*\)'.*/\1/p" src/WinSquad.psd1)
+          if [ "$tag" != "$manifest" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match ModuleVersion $manifest in src/WinSquad.psd1"
+            exit 1
+          fi
+          echo "version=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Release notes from CHANGELOG.md
+        shell: bash
+        run: |
+          v='${{ steps.version.outputs.version }}'
+          awk -v v="$v" '
+            /^## / { if (found) exit; if (index($0, "## " v " ") == 1 || $0 == "## " v) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::CHANGELOG.md has no section for $v"
+            exit 1
+          fi
+          cat notes.md
+
+      - name: Build the zip
+        shell: bash
+        run: |
+          v='${{ steps.version.outputs.version }}'
+          mkdir -p dist
+          # git archive keeps the .gitattributes line endings (CRLF for .cmd) and the exec bit of bin/winsquad.
+          git archive --format=zip --prefix=winsquad/ -o "dist/winsquad-$v.zip" HEAD \
+            bin src assets examples schema LICENSE README.md CHANGELOG.md SECURITY.md
+          (cd dist && sha256sum "winsquad-$v.zip" > "winsquad-$v.zip.sha256")
+          unzip -l "dist/winsquad-$v.zip"
+
+      - name: Check the zip imports
+        shell: pwsh
+        run: |
+          $v = '${{ steps.version.outputs.version }}'
+          $dir = Join-Path $env:RUNNER_TEMP 'unzipped'
+          Expand-Archive "dist/winsquad-$v.zip" -DestinationPath $dir
+          Import-Module (Join-Path $dir 'winsquad/src/WinSquad.psd1') -Force -DisableNameChecking
+          $m = Get-Module WinSquad
+          if ($m.Version.ToString() -ne $v) { throw "imported version $($m.Version), expected $v" }
+          $code = Invoke-WinSquad -Arguments @('help')
+          if ($code -ne 0) { throw "winsquad help exited $code" }
+
+      - name: Create the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v='${{ steps.version.outputs.version }}'
+          gh release create "$GITHUB_REF_NAME" \
+            "dist/winsquad-$v.zip" "dist/winsquad-$v.zip.sha256" \
+            --title "winsquad $v" --notes-file notes.md --verify-tag
